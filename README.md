@@ -3,7 +3,7 @@
 Alternate firmware for the GeekStyles IN14 V2 Nixie clock PCB (6 x IN-14: hours, minutes, seconds).
 
 ## Version
-- **2.00 RC1** (release candidate): **not tested on the hardware yet**, the board was not at hand while the firmware
+- **2.00 RC2** (release candidate): **not tested on the hardware yet**, the board was not at hand while the firmware
   was ported. It builds with both compilers and the logic was checked by models, but the keys, the digits wiring,
   the IN-14 cathode order and the smooth change at a low brightness still need a check on a real clock.
   Please report what does not work. The previous tested firmware is the version 1.00 (the git history, the commit 94c69c4).
@@ -17,6 +17,7 @@ Alternate firmware for the GeekStyles IN14 V2 Nixie clock PCB (6 x IN-14: hours,
   - leading zero, 12/24-hour format, the settings menu by groups with "+" and "-", the night start and end set as a time;
   - DS3231: ~100 kHz I2C, the oscillator is enabled, the lost time (empty battery) is reset to 00:00:00;
   - command line build and flashing (`tools/`), VS Code tasks. Cosmic: ~6 KB of 8 KB.
+  - RC2: a lost timer interrupt is fixed, the digits could go dark for a moment (found on the IN12v3clock, mostly at 400 Hz PWM).
   - The colon neons are not used (they can be added by those who like them, see [Pinout](#pinout)).
 - **1.00**: Initial release.
 
@@ -31,7 +32,7 @@ The STM8S003F3P6 microcontroller features 8 KB of Flash memory, 1 KB of RAM, and
 ---
 
 ## Quick Start: flash the precompiled firmware (no build)
-The repository has the ready firmware of the current version (2.00 RC1, not tested on the hardware yet), no compiler is needed to flash it:
+The repository has the ready firmware of the current version (2.00 RC2, not tested on the hardware yet), no compiler is needed to flash it:
 `Release/in14v2clock.s19` (Cosmic, recommended), `SDCC/main.s19` and `SDCC/main.ihx` (the same firmware built with SDCC).
 
 1. **Get the firmware:** `git clone https://github.com/siliverst/IN14v2clock.git`, or on GitHub **Code > Download ZIP**
@@ -63,7 +64,7 @@ What to install (Windows):
 | Tool | Needed for | Where | Default path (used if no path is set) |
 |------|-----------|-------|----------------------------------------|
 | **Cosmic CXSTM8** (free license, registration) | build, the main compiler | [cosmicsoftware.com](https://www.cosmicsoftware.com/download_stm8_free.php) | `C:\Program Files (x86)\COSMIC\FSE_Compilers\CXSTM8` |
-| **SDCC** 4.x (4.5 is tested) | build, alternative (the binary is ~0.6 KB larger) | [sdcc.sourceforge.net](https://sdcc.sourceforge.net) | `C:\Program Files\SDCC\bin` |
+| **SDCC** 4.x (4.5 and 4.6 are checked) | build, alternative (the binary is ~0.6 KB larger) | [sdcc.sourceforge.net](https://sdcc.sourceforge.net) | `C:\Program Files\SDCC\bin` |
 | **Python 3** | build and flash scripts in `tools/` | [python.org](https://www.python.org) | in `PATH` |
 | **ST Visual Programmer (STVP)** + ST-LINK driver | flashing (`STVP_CmdLine.exe`) | [st.com](https://www.st.com/en/development-tools/stvp-stm8.html) | `C:\Program Files (x86)\STMicroelectronics\st_toolset\stvp\STVP_CmdLine.exe` |
 | **VS Code** + C/C++ extension | editor (optional) | [code.visualstudio.com](https://code.visualstudio.com) | |
@@ -256,7 +257,7 @@ Q7 -> Not connected
 
  **When using SDCC:**
  - Windows: VS Code task `Build SDCC` or `python tools/build.py sdcc` (see below).
- - Linux / macOS: install `sdcc` (4.5 is tested, older versions may not fit into 8 KB), `make`, `binutils`, then in the project folder:
+ - Linux / macOS: install `sdcc` (4.5 and 4.6 are checked, older versions may not fit into 8 KB), `make`, `binutils`, then in the project folder:
    - `make` — build to `build/sdcc/main.ihx` and `main.s19`, `make clean` — remove the build;
    - `make flash` — flash through ST-LINK V2 with [stm8flash](https://github.com/vdudouyt/stm8flash) (option bytes and EEPROM are not touched).
  - Or use the precompiled files (`main.s19` or `main.ihx`) located in the `SDCC` directory.
