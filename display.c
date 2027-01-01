@@ -163,6 +163,13 @@ void displayWaitLongPhase(void)
 	}
 }
 
+/*
+Clear the TIM2 flags by a byte write only (rc_w0: writing 1 does not change a flag). A bit clear (bres) reads SR1 and
+writes it back: a flag set in between is lost. A lost update leaves the digits off for a whole period
+(found on the IN12v3clock at 400Hz).
+*/
+#define TIM2_CLEAR(flags)		(sfr_TIM2.SR1.byte = (uint8_t)~(flags))
+
 ISR_HANDLER (TIM2_UPD_ISR, _TIM2_OVR_UIF_VECTOR_)
 {
 	static uint8_t pwmCount;
@@ -172,7 +179,7 @@ ISR_HANDLER (TIM2_UPD_ISR, _TIM2_OVR_UIF_VECTOR_)
 		pwmCount = 0;
 		flag10ms = 1;
 	}
-	sfr_TIM2.SR1.UIF = 0;
+	TIM2_CLEAR(0x01);		// UIF
   return;
 } // TIM2_UPD_ISR
 
@@ -184,13 +191,13 @@ ISR_HANDLER (TIM2_CAP_ISR, _TIM2_CAPCOM_CC1IF_VECTOR_)
 		if (sfr_TIM2.IER.CC1IE){
 			hc595ChainShiftOut(frames[front] + FRAME_SIZE);
 		}
-		sfr_TIM2.SR1.CC1IF = 0;
+		TIM2_CLEAR(0x02);		// CC1IF
 	}
 	if(sfr_TIM2.SR1.CC3IF){
 		if (sfr_TIM2.IER.CC3IE){
 			hc595ChainShiftOut(frames[front] + 2*FRAME_SIZE);
 		}
-		sfr_TIM2.SR1.CC3IF = 0;
+		TIM2_CLEAR(0x08);		// CC3IF
 	}
   return;
 } // TIM2_CAP_ISR
